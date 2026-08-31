@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Answer Snake: 9.3 The Sine Rule | Sec 3G2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy-deep:#0B2038; --navy-panel:#123354; --navy-panel-light:#1B4470; --navy-line: rgba(244,247,250,0.09);
+  --orange:#FF7A45; --orange-soft:#FFB088; --green:#8FE060; --green-deep:#4E9C2E; --red:#FF5C5C;
+  --paper:#F4F7FA; --ink-dim:#B7CADD; --ink-dimmer:#8CA3B8;
+  --font-display:'Space Grotesk', sans-serif; --font-body:'Inter', sans-serif; --font-mono:'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;} html,body{margin:0;padding:0;}
+body{ background:var(--navy-deep); color:var(--paper); font-family:var(--font-body); min-height:100vh; overflow-x:hidden; }
+.app{ min-height:100vh; display:flex; flex-direction:column; }
+.topbar{ position:sticky; top:0; z-index:30; display:flex; justify-content:space-between; align-items:center; padding:12px 20px; background:rgba(11,32,56,0.94); backdrop-filter:blur(6px); border-bottom:1px solid var(--navy-line); }
+.brand{ font-family:var(--font-mono); font-size:11.5px; letter-spacing:.08em; color:var(--ink-dimmer); text-transform:uppercase; }
+.livescore{ font-family:var(--font-mono); font-size:12.5px; background:var(--navy-panel); border:1px solid var(--navy-line); padding:6px 12px; border-radius:20px; }
+.livescore b{ color:var(--green); }
+.stage{ flex:1; display:flex; justify-content:center; padding:24px 16px 40px; position:relative; }
+.screen{ display:none; width:100%; max-width:640px; margin:0 auto; animation:fadein .4s ease; }
+.screen.active{ display:block; }
+@keyframes fadein{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+.eyebrow{ font-family:var(--font-mono); text-transform:uppercase; letter-spacing:.14em; font-size:12px; color:var(--orange-soft); margin-bottom:12px; text-align:center; }
+h1.title{ font-family:var(--font-display); font-weight:700; font-size:clamp(24px,5vw,32px); line-height:1.15; margin:0 0 14px; text-align:center; }
+p.lede{ font-size:15.5px; line-height:1.6; color:var(--ink-dim); text-align:center; max-width:520px; margin:0 auto; }
+.rules-list{ list-style:none; margin:18px auto 0; padding:0; max-width:460px; text-align:left; }
+.rules-list li{ position:relative; padding-left:24px; margin-bottom:9px; font-size:14px; color:var(--ink-dim); line-height:1.5; }
+.rules-list li::before{ content:'▸'; position:absolute; left:0; color:var(--orange); font-weight:700; }
+.name-row{ display:flex; gap:10px; margin-top:20px; flex-wrap:wrap; justify-content:center; }
+.name-row input{ flex:1; min-width:180px; max-width:260px; background:var(--navy-panel); border:1px solid var(--navy-line); color:var(--paper); font-family:var(--font-body); font-size:15px; padding:12px 14px; border-radius:10px; }
+.name-row input:focus{ outline:none; border-color:var(--orange); }
+.btn{ font-family:var(--font-mono); font-size:13px; text-transform:uppercase; letter-spacing:.05em; background:var(--orange); color:var(--navy-deep); border:none; border-radius:10px; padding:13px 24px; cursor:pointer; font-weight:700; }
+.btn.small{ padding:8px 16px; font-size:11.5px; }
+.btn.ghost{ background:transparent; border:1px solid var(--navy-line); color:var(--ink-dim); }
+.btnrow{ display:flex; gap:12px; margin-top:26px; flex-wrap:wrap; justify-content:center; }
+
+.hud{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-family:var(--font-mono); font-size:12px; color:var(--ink-dim); }
+.canvas-wrap{ display:flex; justify-content:center; margin:6px 0; position:relative; }
+canvas{ background:var(--navy-deep); border:2px solid var(--navy-line); border-radius:10px; touch-action:none; max-width:100%; }
+
+.dpad{ display:grid; grid-template-columns:56px 56px 56px; grid-template-rows:56px 56px 56px; gap:6px; justify-content:center; margin:16px auto 4px; }
+.dpad-btn{ background:var(--navy-panel); border:1px solid var(--navy-line); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; color:var(--paper); cursor:pointer; user-select:none; }
+.dpad-btn:active{ background:var(--orange); color:var(--navy-deep); }
+.dpad-up{ grid-column:2; grid-row:1; } .dpad-left{ grid-column:1; grid-row:2; } .dpad-right{ grid-column:3; grid-row:2; } .dpad-down{ grid-column:2; grid-row:3; }
+.dpad-hint{ text-align:center; font-family:var(--font-mono); font-size:11px; color:var(--ink-dimmer); margin-top:8px; }
+
+.qmodal-backdrop{ display:none; position:fixed; inset:0; background:rgba(11,32,56,0.88); z-index:100; align-items:center; justify-content:center; padding:20px; }
+.qmodal-backdrop.show{ display:flex; }
+.qmodal{ background:var(--navy-panel); border:1px solid var(--navy-line); border-radius:16px; padding:22px 24px; max-width:460px; width:100%; }
+.qmodal .q-tag{ font-family:var(--font-mono); font-size:10.5px; color:var(--ink-dimmer); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px; }
+.qmodal .q-prompt{ font-size:15px; line-height:1.55; margin-bottom:16px; }
+.mcq-options{ display:flex; flex-direction:column; gap:9px; }
+.mcq-opt{ background:var(--navy-panel-light); border:1px solid var(--navy-line); border-radius:10px; padding:12px 16px; cursor:pointer; font-size:14.5px; font-family:var(--font-mono); }
+.mcq-opt:hover{ border-color:var(--orange); }
+.mcq-opt.correct{ border-color:var(--green); background:rgba(143,224,96,0.12); }
+.mcq-opt.wrong{ border-color:var(--red); background:rgba(255,92,92,0.12); }
+.mcq-opt.disabled{ pointer-events:none; opacity:.55; }
+.hint-box{ display:none; margin-top:12px; background:rgba(255,122,69,0.1); border-left:3px solid var(--orange); padding:11px 15px; font-size:13.5px; color:var(--orange-soft); border-radius:0 8px 8px 0; }
+.hint-box.show{ display:block; }
+.sol-box{ display:none; margin-top:12px; background:rgba(143,224,96,0.09); border-left:3px solid var(--green); padding:14px 16px; font-size:13.5px; color:var(--paper); border-radius:0 8px 8px 0; line-height:1.6; }
+.sol-box.show{ display:block; }
+.sol-box .sol-title{ font-family:var(--font-mono); color:var(--green); font-size:11px; text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+.sol-box .step{ display:block; margin:3px 0; }
+.sol-box .friend-note{ margin-top:10px; font-size:12.5px; color:var(--ink-dim); font-style:italic; }
+
+.results-wrap{ text-align:center; }
+.idcard{ max-width:420px; margin:24px auto 0; background:linear-gradient(160deg, var(--navy-panel-light), var(--navy-panel)); border:1px solid var(--navy-line); border-radius:20px; padding:26px 26px 20px; text-align:left; }
+.idcard-org{ font-family:var(--font-mono); font-size:10.5px; color:var(--orange-soft); text-transform:uppercase; letter-spacing:.1em; }
+.idcard-name{ font-family:var(--font-display); font-weight:700; font-size:24px; margin:14px 0 2px; }
+.idcard-rank{ font-family:var(--font-mono); font-size:13px; color:var(--green); margin-bottom:16px; }
+.idcard-stat{ background:var(--navy-deep); border:1px solid var(--navy-line); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+.idcard-stat .lbl{ font-family:var(--font-mono); font-size:9.5px; color:var(--ink-dimmer); text-transform:uppercase; }
+.idcard-stat .v{ font-family:var(--font-mono); font-size:18px; color:var(--paper); margin-top:3px; }
+.starrow{ font-size:18px; letter-spacing:3px; margin-bottom:8px; color:var(--orange-soft); }
+
+.gaps-card{ background:var(--navy-panel); border:1px solid var(--navy-line); border-radius:14px; padding:18px 20px; margin:16px 0; text-align:left; }
+.gaps-card.solid{ border-color:var(--green); }
+.gaps-card .gc-title{ font-family:var(--font-display); font-weight:700; font-size:16px; margin-bottom:8px; }
+.gaps-card .gc-formula{ font-family:var(--font-mono); font-size:14px; color:var(--orange-soft); margin-bottom:10px; }
+.gaps-card ol{ margin:0 0 10px; padding-left:20px; font-size:13.5px; color:var(--ink-dim); line-height:1.6; }
+.gaps-card .gc-worked{ background:var(--navy-deep); border-radius:8px; padding:10px 12px; font-size:13px; color:var(--paper); line-height:1.6; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">Answer Snake &middot; 9.3 The Sine Rule</div>
+    <div class="livescore">Score <b id="liveScore">0</b></div>
+  </div>
+  <div class="stage">
+
+    <section class="screen active" id="screen-intro">
+      <div class="eyebrow">Mission Briefing</div>
+      <h1 class="title">🐍 Answer Snake</h1>
+      <p class="lede">Every apple carries a Sine Rule question. Reach it and the snake pauses so you can answer.</p>
+      <ul class="rules-list">
+        <li>Correct on your <b>1st try</b> = full points, snake grows fully.</li>
+        <li>Wrong once? You get a hint and a 2nd try on the <b>same</b> question.</li>
+        <li>Correct on your <b>2nd try</b> = partial points, still grows.</li>
+        <li>Wrong twice = full worked solution shown, apple clears, no growth — but the run keeps going.</li>
+        <li>Watch the walls and your own tail — <b>that's</b> what ends the run, not a wrong answer.</li>
+        <li>Controls: arrow keys, WASD, on-screen buttons, or swipe on the board.</li>
+        <li>Speed picks up the further you get!</li>
+      </ul>
+      <div class="name-row">
+        <input type="text" id="playerName" placeholder="Your name" maxlength="24">
+        <input type="text" id="sessionCode" placeholder="Session code (optional)" maxlength="6">
+      </div>
+      <div class="btnrow"><button class="btn" onclick="startGame()">Start ▶</button></div>
+    </section>
+
+    <section class="screen" id="screen-game">
+      <div class="hud">
+        <span>Question <span id="qNum">1</span> / <span id="qTotalTxt">8</span></span>
+        <span id="speedTag">Speed: Normal</span>
+      </div>
+      <div class="canvas-wrap"><canvas id="gameCanvas" width="360" height="360"></canvas></div>
+      <div class="dpad">
+        <div class="dpad-btn dpad-up" data-dir="up">▲</div>
+        <div class="dpad-btn dpad-left" data-dir="left">◀</div>
+        <div class="dpad-btn dpad-right" data-dir="right">▶</div>
+        <div class="dpad-btn dpad-down" data-dir="down">▼</div>
+      </div>
+      <div class="dpad-hint">Arrow keys / WASD / swipe the board also work</div>
+    </section>
+
+    <section class="screen" id="screen-results">
+      <div class="results-wrap">
+        <div class="eyebrow" id="resultsEyebrow">Run Complete</div>
+        <h1 class="title" id="resultsTitle">Your Snake Report</h1>
+        <div class="idcard">
+          <div class="idcard-org">Sine Rule Trail</div>
+          <div class="idcard-name" id="card-name">Trainee</div>
+          <div class="idcard-rank" id="card-rank">Hatchling</div>
+          <div class="idcard-stat"><div class="lbl">Points</div><div class="v" id="card-score">0</div></div>
+          <div class="idcard-stat"><div class="lbl">Questions Answered</div><div class="v" id="card-qcount">0 / 8</div></div>
+          <div class="starrow" id="card-stars">☆☆☆☆☆</div>
+        </div>
+        <h1 class="title" style="margin-top:32px; font-size:20px;">Learning Gaps Report</h1>
+        <div id="gapsWrap" style="text-align:left;"></div>
+        <div class="btnrow"><button class="btn ghost" onclick="location.reload()">Play Again</button></div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<!-- Question modal: pauses the snake when an apple is reached -->
+<div class="qmodal-backdrop" id="qModalBackdrop">
+  <div class="qmodal">
+    <div class="q-tag" id="qmAttemptTag">Attempt 1 of 2</div>
+    <div class="q-prompt" id="qmPrompt"></div>
+    <div class="mcq-options" id="qmOptions"></div>
+    <div class="hint-box" id="qmHint"></div>
+    <div class="sol-box" id="qmSol">
+      <div class="sol-title">Worked Solution</div>
+      <div id="qmSolSteps"></div>
+      <div class="friend-note">If this one didn't click yet, it's worth asking a friend or your teacher to walk through it with you.</div>
+      <div class="btnrow" style="margin-top:14px;"><button class="btn small" onclick="closeSolutionAndContinue()">Continue ▶</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= QUESTION BANK ================= */
+const QUESTIONS = [
+  { id:1, type:'side', prompt:'\u25B3ABC: \u2220A = 65\u00B0, \u2220B = 48\u00B0, a = 12 cm (opposite A). Find b (opposite B).', unit:'cm',
+    correct:9.8, options:[9.8, 8.5, 10.9, 11.7],
+    hint:'Which pair of angle+opposite-side do you already fully know? Set up a/sinA = b/sinB.',
+    solution:['b/sin48\u00B0 = 12/sin65\u00B0','b = 12 \u00D7 sin48\u00B0 \u00F7 sin65\u00B0','b = 9.8 cm (3 s.f.)'] },
+  { id:2, type:'side', prompt:'\u25B3PQR: \u2220P = 72\u00B0, \u2220Q = 55\u00B0, p = 15 cm (opposite P). Find q (opposite Q).', unit:'cm',
+    correct:12.9, options:[12.9, 11.4, 13.8, 14.5],
+    hint:'q/sinQ = p/sinP. Substitute what you know first.',
+    solution:['q/sin55\u00B0 = 15/sin72\u00B0','q = 15 \u00D7 sin55\u00B0 \u00F7 sin72\u00B0','q = 12.9 cm (3 s.f.)'] },
+  { id:3, type:'angle', prompt:'\u25B3ABC: a = 9 cm, b = 13 cm, \u2220A = 40\u00B0. Find \u2220B.', unit:'\u00B0',
+    correct:68.2, options:[68.2, 61.5, 74.8, 55.3],
+    hint:'sinB/b = sinA/a. Find sinB first, then use sin\u207B\u00B9.',
+    solution:['sinB/13 = sin40\u00B0/9','sinB = 13 \u00D7 sin40\u00B0 \u00F7 9 = 0.928','\u2220B = sin\u207B\u00B9(0.928) = 68.2\u00B0'] },
+  { id:4, type:'angle', prompt:'\u25B3PQR: p = 11 cm, q = 8 cm, \u2220Q = 35\u00B0. Find \u2220P.', unit:'\u00B0',
+    correct:52.1, options:[52.1, 44.6, 58.9, 47.3],
+    hint:'sinP/p = sinQ/q. Rearrange to make sinP the subject.',
+    solution:['sinP/11 = sin35\u00B0/8','sinP = 11 \u00D7 sin35\u00B0 \u00F7 8 = 0.789','\u2220P = sin\u207B\u00B9(0.789) = 52.1\u00B0'] },
+  { id:5, type:'side', prompt:'\u25B3ABC: \u2220A = 110\u00B0, \u2220B = 35\u00B0, a = 20 cm (opposite A). Find b.', unit:'cm',
+    correct:12.2, options:[12.2, 10.5, 13.9, 15.2],
+    hint:'110\u00B0 is obtuse \u2014 sinA is still positive, so the ratio still works the same way.',
+    solution:['b/sin35\u00B0 = 20/sin110\u00B0','b = 20 \u00D7 sin35\u00B0 \u00F7 sin110\u00B0','b = 12.2 cm (3 s.f.)'] },
+  { id:6, type:'side', prompt:'\u25B3XYZ: \u2220X = 50\u00B0, \u2220Y = 65\u00B0, x = 10 cm (opposite X). Find y.', unit:'cm',
+    correct:11.8, options:[11.8, 10.2, 12.9, 9.5],
+    hint:'y/sinY = x/sinX.',
+    solution:['y/sin65\u00B0 = 10/sin50\u00B0','y = 10 \u00D7 sin65\u00B0 \u00F7 sin50\u00B0','y = 11.8 cm (3 s.f.)'] },
+  { id:7, type:'angle', prompt:'\u25B3ABC: a = 14 cm, b = 10 cm, \u2220B = 42\u00B0. Find \u2220A.', unit:'\u00B0',
+    correct:69.5, options:[69.5, 61.2, 75.8, 55.0],
+    hint:'sinA/a = sinB/b. Find sinA, then sin\u207B\u00B9.',
+    solution:['sinA/14 = sin42\u00B0/10','sinA = 14 \u00D7 sin42\u00B0 \u00F7 10 = 0.937','\u2220A = sin\u207B\u00B9(0.937) = 69.5\u00B0'] },
+  { id:8, type:'side', prompt:'\u25B3ABC: \u2220A = 38\u00B0, \u2220C = 77\u00B0, a = 8 cm (opposite A). Find c.', unit:'cm',
+    correct:12.7, options:[12.7, 10.9, 13.8, 11.5],
+    hint:'c/sinC = a/sinA.',
+    solution:['c/sin77\u00B0 = 8/sin38\u00B0','c = 8 \u00D7 sin77\u00B0 \u00F7 sin38\u00B0','c = 12.7 cm (3 s.f.)'] }
+];
+const TOTAL = QUESTIONS.length;
+
+/* ================= STATE ================= */
+let playerName = 'Trainee', sessionCode = '';
+let qIndex = 0, points = 0, questionsAnswered = 0, attemptNum = 1;
+let gapLog = {};
+const GRID = 12, CELL = 30;
+let snake = [], dir = 'right', pendingDir = 'right';
+let apple = null;
+let tickTimer = null, paused = false, runOver = false;
+let baseTickMs = 260, tickMs = 260;
+
+function goScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function startGame(){
+  playerName = (document.getElementById('playerName').value || '').trim() || 'Trainee';
+  sessionCode = (document.getElementById('sessionCode').value || '').trim();
+  document.getElementById('qTotalTxt').textContent = TOTAL;
+  goScreen('screen-game');
+  snake = [ {x:2,y:6}, {x:1,y:6}, {x:0,y:6} ];
+  dir = 'right'; pendingDir = 'right';
+  spawnApple();
+  clearInterval(tickTimer);
+  tickTimer = setInterval(tick, tickMs);
+  render();
+}
+
+/* ================= APPLE / QUESTION SPAWN ================= */
+function spawnApple(){
+  const occupied = new Set(snake.map(s=>s.x+','+s.y));
+  let x,y,tries=0;
+  do{
+    x = Math.floor(Math.random()*GRID);
+    y = Math.floor(Math.random()*GRID);
+    tries++;
+  } while(occupied.has(x+','+y) && tries<300);
+  apple = { x, y };
+  document.getElementById('qNum').textContent = Math.min(qIndex+1, TOTAL);
+}
+
+/* ================= GAME LOOP ================= */
+function tick(){
+  if(paused || runOver) return;
+  dir = pendingDir;
+  const head = { ...snake[0] };
+  if(dir==='up') head.y -= 1;
+  else if(dir==='down') head.y += 1;
+  else if(dir==='left') head.x -= 1;
+  else if(dir==='right') head.x += 1;
+
+  // real arcade death: wall or self-collision ends the run
+  if(head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID){ return endRun(); }
+  if(snake.some(s=>s.x===head.x && s.y===head.y)){ return endRun(); }
+
+  snake.unshift(head);
+
+  if(apple && head.x===apple.x && head.y===apple.y){
+    // reached the apple — pause and open the question, no growth/points decided yet
+    paused = true;
+    apple = null;
+    openQuestionModal();
+    // don't pop tail yet — growth (if earned) is resolved once the question is answered
+  } else {
+    snake.pop();
+  }
+  render();
+}
+
+function endRun(){
+  runOver = true;
+  clearInterval(tickTimer);
+  showResults();
+}
+
+/* ================= QUESTION MODAL ================= */
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+function openQuestionModal(){
+  attemptNum = 1;
+  renderQuestionModal();
+  document.getElementById('qModalBackdrop').classList.add('show');
+}
+
+function renderQuestionModal(){
+  const q = QUESTIONS[qIndex];
+  document.getElementById('qmAttemptTag').textContent = 'Attempt ' + attemptNum + ' of 2';
+  document.getElementById('qmPrompt').textContent = q.prompt;
+  document.getElementById('qmHint').classList.remove('show');
+  document.getElementById('qmSol').classList.remove('show');
+  const wrap = document.getElementById('qmOptions');
+  wrap.style.display = 'flex';
+  wrap.innerHTML = '';
+  const shuffled = shuffle(q.options);
+  shuffled.forEach(val=>{
+    const div = document.createElement('div');
+    div.className = 'mcq-opt';
+    div.textContent = val + ' ' + q.unit;
+    div.onclick = () => handleAnswer(val === q.correct, div, wrap);
+    wrap.appendChild(div);
+  });
+}
+
+function handleAnswer(isCorrect, el, wrap){
+  const q = QUESTIONS[qIndex];
+  if(isCorrect){
+    wrap.querySelectorAll('.mcq-opt').forEach(o=>o.classList.add('disabled'));
+    el.classList.add('correct');
+    const earned = attemptNum === 1 ? 2 : 1;
+    points += earned;
+    questionsAnswered++;
+    if(attemptNum >= 2) recordGap(q);
+    logAttempt(q, attemptNum, true);
+    document.getElementById('liveScore').textContent = points;
+    setTimeout(()=>{ resolveQuestion(true); }, 550);
+  } else {
+    el.classList.add('wrong');
+    el.classList.add('disabled');
+    if(attemptNum >= 2){
+      wrap.querySelectorAll('.mcq-opt').forEach(o=>o.classList.add('disabled'));
+      questionsAnswered++;
+      recordGap(q);
+      logAttempt(q, 2, false);
+      showSolutionInModal(q);
+    } else {
+      attemptNum = 2;
+      document.getElementById('qmAttemptTag').textContent = 'Attempt 2 of 2';
+      document.getElementById('qmHint').textContent = q.hint;
+      document.getElementById('qmHint').classList.add('show');
+    }
+  }
+}
+
+function showSolutionInModal(q){
+  document.getElementById('qmSolSteps').innerHTML = q.solution.map(s=>`<span class="step">${s}</span>`).join('');
+  document.getElementById('qmSol').classList.add('show');
+  document.getElementById('qmOptions').style.display = 'none';
+}
+
+function closeSolutionAndContinue(){
+  resolveQuestion(false); // failed both attempts — apple clears, no growth
+}
+
+function resolveQuestion(grewSnake){
+  document.getElementById('qModalBackdrop').classList.remove('show');
+  if(!grewSnake){
+    snake.pop(); // undo the "hold" from reaching the apple — no growth on a missed question
+  }
+  // else: leave tail un-popped this tick — net effect is the snake grew by one segment
+  qIndex++;
+  paused = false;
+  if(qIndex >= TOTAL || runOver){
+    if(!runOver) return showResults(); // cleared the whole question bank without dying
+    return;
+  }
+  // speed ramp: game gets a little faster with every question cleared
+  tickMs = Math.max(120, baseTickMs - qIndex*16);
+  document.getElementById('speedTag').textContent = tickMs <= 160 ? 'Speed: Fast!' : (tickMs <= 210 ? 'Speed: Quick' : 'Speed: Normal');
+  clearInterval(tickTimer);
+  tickTimer = setInterval(tick, tickMs);
+  spawnApple();
+  render();
+}
+
+function recordGap(q){
+  gapLog[q.type] = gapLog[q.type] || { count:0, sample:q };
+  gapLog[q.type].count++;
+}
+
+/* ================= RENDER ================= */
+function safeRoundRect(ctx, x, y, w, h, r){
+  if(typeof ctx.roundRect === 'function'){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); return; }
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+function render(){
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.strokeStyle = 'rgba(244,247,250,0.05)';
+  for(let i=0;i<=GRID;i++){
+    ctx.beginPath(); ctx.moveTo(i*CELL,0); ctx.lineTo(i*CELL,GRID*CELL); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,i*CELL); ctx.lineTo(GRID*CELL,i*CELL); ctx.stroke();
+  }
+  if(apple){
+    ctx.fillStyle = '#FF7A45';
+    ctx.beginPath();
+    ctx.arc(apple.x*CELL+CELL/2, apple.y*CELL+CELL/2, CELL/2-4, 0, Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#0B2038';
+    ctx.font = '700 13px JetBrains Mono, monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('?', apple.x*CELL+CELL/2, apple.y*CELL+CELL/2);
+  }
+  snake.forEach((s,i)=>{
+    ctx.fillStyle = i===0 ? '#8FE060' : '#4E9C2E';
+    safeRoundRect(ctx, s.x*CELL+1, s.y*CELL+1, CELL-2, CELL-2, 7);
+    ctx.fill();
+  });
+}
+
+/* ================= CONTROLS: keyboard, D-pad, swipe ================= */
+function setDir(newDir){
+  const opposite = { up:'down', down:'up', left:'right', right:'left' };
+  if(opposite[newDir] === dir) return;
+  pendingDir = newDir;
+}
+document.addEventListener('keydown', (e)=>{
+  const map = { ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right', w:'up','W':'up', s:'down','S':'down', a:'left','A':'left', d:'right','D':'right' };
+  if(map[e.key]){ e.preventDefault(); setDir(map[e.key]); }
+});
+document.querySelectorAll('.dpad-btn').forEach(btn=>{
+  const fire = (e)=>{ e.preventDefault(); setDir(btn.getAttribute('data-dir')); };
+  btn.addEventListener('click', fire);
+  btn.addEventListener('touchstart', fire, { passive:false });
+});
+// swipe support on the canvas itself
+(function(){
+  const canvas = document.getElementById('gameCanvas');
+  let sx=0, sy=0;
+  canvas.addEventListener('touchstart', (e)=>{
+    const t = e.touches[0]; sx = t.clientX; sy = t.clientY;
+  }, { passive:true });
+  canvas.addEventListener('touchend', (e)=>{
+    const t = e.changedTouches[0];
+    const dx = t.clientX - sx, dy = t.clientY - sy;
+    if(Math.max(Math.abs(dx),Math.abs(dy)) < 20) return; // ignore tiny taps
+    if(Math.abs(dx) > Math.abs(dy)){ setDir(dx > 0 ? 'right' : 'left'); }
+    else { setDir(dy > 0 ? 'down' : 'up'); }
+  }, { passive:true });
+})();
+
+/* ================= CLASS TRACKER ================= */
+const BACKEND_URL = 'https://script.google.com/macros/s/AKfycbxWpIFgx_roKAjfRrMFN1evKuRmrPQBpy_1IxnTQR642aImw4hwO2wVs1K_cEJnV_ud/exec';
+function logAttempt(q, attemptsUsed, correct){
+  const payload = {
+    sessionCode: sessionCode, studentName: playerName, round: 'Answer Snake 9.3',
+    skill: '9.3 Sine Rule', attempts: attemptsUsed, correct: correct ? 'correct' : 'wrong',
+    timestamp: new Date().toISOString()
+  };
+  try{ fetch(BACKEND_URL, { method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(payload) }).catch(()=>{}); } catch(e){}
+}
+
+/* ================= RESULTS + GAPS ================= */
+function showResults(){
+  clearInterval(tickTimer);
+  goScreen('screen-results');
+  const cleared = questionsAnswered >= TOTAL;
+  document.getElementById('resultsEyebrow').textContent = cleared ? 'Trail Cleared!' : 'Run Complete';
+  document.getElementById('resultsTitle').textContent = cleared ? 'You cleared the whole trail!' : 'Your Snake Report';
+  document.getElementById('card-name').textContent = playerName;
+  document.getElementById('card-score').textContent = points;
+  document.getElementById('card-qcount').textContent = questionsAnswered + ' / ' + TOTAL;
+  const maxPoints = TOTAL*2;
+  let rank = 'Hatchling';
+  if(points >= maxPoints) rank = 'Apex Sine Serpent'; else if(points >= maxPoints*0.75) rank = 'Swift Slider'; else if(points >= maxPoints*0.4) rank = 'Growing Grass Snake';
+  document.getElementById('card-rank').textContent = rank;
+  const starsFull = Math.round((points/maxPoints)*5);
+  document.getElementById('card-stars').textContent = '★'.repeat(starsFull) + '☆'.repeat(5-starsFull);
+
+  const wrap = document.getElementById('gapsWrap');
+  const gapTypes = Object.keys(gapLog);
+  if(gapTypes.length === 0 && questionsAnswered > 0){
+    wrap.innerHTML = `<div class="gaps-card solid"><div class="gc-title">✅ Solid work across the board!</div><div style="font-size:13.5px; color:var(--ink-dim);">No repeated misses on Sine Rule questions this run.</div></div>`;
+    return;
+  }
+  if(questionsAnswered === 0){
+    wrap.innerHTML = `<div class="gaps-card"><div class="gc-title">No questions reached yet</div><div style="font-size:13.5px; color:var(--ink-dim);">Try again and steer toward an apple to get started!</div></div>`;
+    return;
+  }
+  let html = '';
+  gapTypes.forEach(type=>{
+    const sample = gapLog[type].sample;
+    const title = type === 'side' ? 'Sine Rule \u2014 Finding a Side' : 'Sine Rule \u2014 Finding an Angle';
+    const formula = type === 'side' ? 'a/sinA = b/sinB = c/sinC' : 'sinA/a = sinB/b = sinC/c';
+    html += `<div class="gaps-card">
+      <div class="gc-title">${title}</div>
+      <div class="gc-formula">${formula}</div>
+      <ol>
+        <li>Identify a full opposite pair (an angle and the side directly across from it) that you already know.</li>
+        <li>Set up the ratio with your unknown on top, matched against that known pair.</li>
+        <li>${type==='side' ? 'Cross-multiply and solve for the unknown side.' : 'Solve for sin(angle), then apply sin\u207B\u00B9.'}</li>
+      </ol>
+      <div class="gc-worked">📝 Worked example — ${sample.prompt}<br>${sample.solution.join(' &rarr; ')}</div>
+    </div>`;
+  });
+  wrap.innerHTML = html;
+}
+</script>
+</body>
+</html>
